@@ -23,6 +23,7 @@ from ..log import log
 from ..mathutil import valor_real
 from ..store import read_json, write_json
 from ..world.arrastavel import FloatingWidget
+from ..world.audio import tocar_frase
 from ..world.cartazes import SignThing
 
 TEXTO_PLAQUINHA = "CANTINHO\nDO CASTIGO"
@@ -341,7 +342,9 @@ class CastigoController:
             self._soltar_cartaz()
             bravo = motores.get("ANGRY", 0.0) >= COSTAS_HZ
             textos = self.xingamentos if bravo and random.random() < 0.7 else self.cartazes + self.xingamentos[:2]
-            self.cartaz = SignThing(random.choice(textos), "castigo")
+            texto = random.choice(textos)
+            self.cartaz = SignThing(texto, "castigo")
+            tocar_frase(None, "cartazes", texto)
             self._posicionar_cartaz(body)              # já nasce em cima dele
             self.cartaz_desde = now
             self.cartaz.show()

@@ -12,6 +12,7 @@ from ..log import log
 import time
 from PySide6.QtWidgets import QApplication, QMessageBox, QSystemTrayIcon
 from .. import config, store
+from ..world.audio import definir_audio_ativo
 from ..ui.ui import SettingsDialog
 
 
@@ -37,6 +38,7 @@ class SessaoMixin:
         st.show_label = self.perms["modo_teste"] and self.perms["mostrar_emocao"]
         st.allow_drag = self.perms["arrastar"]
         st.allow_poke = self.perms["cutucar"]
+        definir_audio_ativo(self.perms["audio"])
         self._atualizar_parada()
         self.update_visibility()
 

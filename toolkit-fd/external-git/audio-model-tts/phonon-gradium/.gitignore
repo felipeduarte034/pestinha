@@ -1,0 +1,12 @@
+# Ambiente virtual Python
+.venv/
+__pycache__/
+*.pyc
+
+# Pesos do modelo e arquivos de voz (binários grandes)
+#*.gguf
+#*.safetensors
+
+# Áudios gerados
+#*.wav
+#*.mp3

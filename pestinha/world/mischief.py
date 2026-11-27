@@ -15,6 +15,7 @@ import time
 from PySide6.QtCore import QObject, Signal
 
 from .. import config
+from .audio import tocar_frase
 from .objetos import ImageThing, NoteThing
 from ..ajustes import TAMANHO_MEME as MEME_MAX, TAMANHO_MEME_CANTO as CORNER_MAX
 
@@ -97,6 +98,10 @@ class MischiefEngine(QObject):
             notes = self.notes_sad if kind == "bilhete_triste" else self.notes
             text = notes.pick()
             thing = NoteThing(text, small=small) if text else None
+            if thing is not None:
+                categoria = "recadinhos_tristes" if kind == "bilhete_triste" else "recadinhos"
+                pasta_pet = getattr(self.paths, "notes", None)
+                tocar_frase(pasta_pet.parent / "audios" if pasta_pet else None, categoria, text)
         if thing is not None and not getattr(thing, "valida", True):
             thing.deleteLater()                      # imagem ilegível: nada de objeto invisível na tela
             return None

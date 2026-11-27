@@ -40,6 +40,7 @@ DEFAULT_PERMISSIONS = {
     "memes": True,
     "fotos": False,
     "bilhetes": True,
+    "audio": True,             # toca áudio TTS dos bilhetes e cartazes
     "cutucar": True,
     "carinho": True,           # esfregar o mouse nele = carinho, e ele aprende com isso
     "arrastar": True,
@@ -59,6 +60,7 @@ PERMISSION_GROUPS = [
         ("memes", "Trazer memes", "Imagens de pets/<pet>/memes/<emoção>/."),
         ("fotos", "Trazer fotos", "Imagens de assets/comum/fotos/."),
         ("bilhetes", "Deixar bilhetes", "Post-its com frases de pets/<pet>/recadinhos.txt."),
+        ("audio", "Voz / Áudio nos bilhetes", "Toca o áudio TTS dos bilhetes e cartazes (pets/<pet>/audios/)."),
     ]),
     ("Interação", [
         ("cutucar", "Cutucar", "Clicar nele é uma cutucada, e ele reage."),

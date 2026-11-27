@@ -13,6 +13,7 @@ import time
 from ..ajustes import TEMPO_CARTAZ_FIM as END_SIGN_SECONDS
 from ..ajustes import INSATISFACAO_MAXIMA
 from ..core.protesto import STAGE_NAMES
+from ..world.audio import tocar_frase
 from ..world.cartazes import FlagThing, criar_cartaz
 
 
@@ -61,7 +62,9 @@ class ProtestController:
         if new == 0:
             by_caress = now - self.protest.last_caress < 5.0
             self.protest.end_until = now + END_SIGN_SECONDS      # antes de mostrar: senão some na hora
-            self.show(criar_cartaz(self.protest.escolher_cartaz(fim_por_carinho=by_caress)))
+            escolha = self.protest.escolher_cartaz(fim_por_carinho=by_caress)
+            self.show(criar_cartaz(escolha))
+            tocar_frase(None, "cartazes", escolha.get("texto", ""))
         else:
             self.protest.respawn_at = now           # o cartaz do estágio novo sobe no próximo quadro
             self.behavior.drop_carried()
@@ -106,7 +109,9 @@ class ProtestController:
         pr = self.protest
         if pr.sign is None and pr.stage and pr.respawn_at and now >= pr.respawn_at and not asleep:
             pr.respawn_at = None
-            self.show(criar_cartaz(pr.escolher_cartaz()))
+            escolha = pr.escolher_cartaz()
+            self.show(criar_cartaz(escolha))
+            tocar_frase(None, "cartazes", escolha.get("texto", ""))
         if pr.stage == 0 and pr.sign is not None and now > pr.end_until:
             self.drop_sign()
             return
