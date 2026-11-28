@@ -1,0 +1,28 @@
+{
+  "nome": "Safira",
+  "forma": "gato",
+  "seed": 42,
+  "aparencia": {
+    "moldura": "#29b6ff",
+    "casca": "#0c1524",
+    "tela": "#111e33",
+    "olho": "#38d6ff",
+    "brilho": "#dff8ff"
+  },
+  "temperamento": {
+    "CURIOUS": 1.5,
+    "PLAYFUL": 1.4,
+    "DRAG->FRUSTRATION": 0.7,
+    "TOY_TAKEN->GLOOM": 1.3,
+    "TOY_TAKEN->FRUSTRATION": 0.8,
+    "TOY_NEAR->PLAYFUL": 1.5,
+    "DISMISS->FRUSTRATION": 1.2,
+    "IMPACT->FRUSTRATION": 1.3
+  },
+  "brincadeira": {
+    "bola": 1.3,
+    "arremesso": 0.7,
+    "postit": 0.6
+  },
+  "reacao_notebook": "bravo"
+}

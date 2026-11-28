@@ -42,6 +42,7 @@ DEFAULT_PERMISSIONS = {
     "bilhetes": True,
     "audio": True,             # toca áudio TTS dos bilhetes e cartazes
     "escuta": False,           # escuta microfone offline (Vosk) com palavra-chave 'pestinha'
+    "iris_livre": True,        # íris/bolinha acompanha o mouse em 360° (Safira)
     "cutucar": True,
     "carinho": True,           # esfregar o mouse nele = carinho, e ele aprende com isso
     "arrastar": True,
@@ -93,6 +94,9 @@ TOOLKIT_PERMISSION_GROUPS = [
     ("Áudio e Voz", [
         ("audio", "Voz / Áudio nos bilhetes", "Toca o áudio TTS dos bilhetes e cartazes (pets/<pet>/audios/)."),
         ("escuta", "Escutar comandos de voz ('pestinha')", "Ouve o microfone offline (Vosk) e responde a comandos após falar 'pestinha'."),
+    ]),
+    ("Avatar", [
+        ("iris_livre", "Íris livre 360° (Safira)", "A bolinha do olho nasce centralizada e acompanha a direção real do mouse."),
     ]),
 ]
 
@@ -275,6 +279,8 @@ def _pet_valido(saved):
         out["reacao_notebook"] = saved["reacao_notebook"]
     if isinstance(saved.get("aparencia"), dict):
         out["aparencia"] = dict(saved["aparencia"])    # cores e acessórios: validados em body/desenho_rosto.py
+    if saved.get("forma") in ("padrao", "gato", "gato_v2"):
+        out["forma"] = saved["forma"]
     return out
 
 

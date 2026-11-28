@@ -38,6 +38,7 @@ class SessaoMixin:
         st.show_label = self.perms["modo_teste"] and self.perms["mostrar_emocao"]
         st.allow_drag = self.perms["arrastar"]
         st.allow_poke = self.perms["cutucar"]
+        st.iris_livre = self.perms["iris_livre"]
         definir_audio_ativo(self.perms["audio"])
         if hasattr(self, "escuta"):
             self.escuta.definir_ativo(self.perms["escuta"])

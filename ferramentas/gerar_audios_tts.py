@@ -28,7 +28,7 @@ def carregar_frases(arquivo: Path) -> list[str]:
     return frases
 
 
-def gerar_audio(texto: str, destino: Path) -> None:
+def gerar_audio(texto: str, destino: Path, voz: str = VOZ) -> None:
     """Executa o ptts.exe para gerar um arquivo WAV."""
     destino.parent.mkdir(parents=True, exist_ok=True)
     cmd = [
@@ -36,7 +36,7 @@ def gerar_audio(texto: str, destino: Path) -> None:
         "--model", str(MODEL_DIR),
         "--lang", "pt",
         "--quant", "q8",
-        "--voice", VOZ,
+        "--voice", voz,
         "-c", f"duration_delta={DURATION_DELTA}",
         texto,
         "-o", str(destino),
@@ -44,7 +44,7 @@ def gerar_audio(texto: str, destino: Path) -> None:
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
 
 
-def gerar_para_pet(pet: str = "bryan") -> None:
+def gerar_para_pet(pet: str = "bryan", voz: str = VOZ) -> None:
     """Gera todos os áudios por categoria e salva o indice.json."""
     pasta_pet = RAIZ_PESTINHA / "pets" / pet
     pasta_audios = pasta_pet / "audios"
@@ -57,12 +57,14 @@ def gerar_para_pet(pet: str = "bryan") -> None:
         frases = carregar_frases(pasta_pet / f"{categoria}.txt")
         indice[categoria] = {}
         for i, frase in enumerate(frases, start=1):
+            if frase.startswith("[") and frase.endswith("]"):
+                continue
             nome_arquivo = f"{i:03d}.wav"
             caminho_rel = f"{categoria}/{nome_arquivo}"
             destino = pasta_audios / categoria / nome_arquivo
             if not destino.exists():
-                gerar_audio(frase, destino)
-                print(f"[{categoria}] {nome_arquivo}: {frase}")
+                gerar_audio(frase, destino, voz=voz)
+                print(f"[{pet}/{categoria}] {nome_arquivo}: {frase}")
             indice[categoria][frase] = caminho_rel
             total += 1
 
@@ -70,8 +72,11 @@ def gerar_para_pet(pet: str = "bryan") -> None:
         json.dumps(indice, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
-    print(f"Concluído: {total} áudios indexados em {pasta_audios / 'indice.json'}")
+    print(f"Concluído ({pet}): {total} áudios indexados em {pasta_audios / 'indice.json'}")
 
 
 if __name__ == "__main__":
-    gerar_para_pet("bryan")
+    import sys
+    pet_arg = sys.argv[1] if len(sys.argv) > 1 else "bryan"
+    voz_arg = sys.argv[2] if len(sys.argv) > 2 else VOZ
+    gerar_para_pet(pet_arg, voz_arg)

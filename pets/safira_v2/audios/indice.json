@@ -1,0 +1,42 @@
+{
+  "recadinhos": {
+    "eu não tô carente, só quero um carinho na cabeça agora.": "recadinhos/001.wav",
+    "esse cursor tá se mexendo demais... tô quase caçando.": "recadinhos/002.wav",
+    "pausa pro café? aproveita e me faz um cafuné.": "recadinhos/003.wav",
+    "se eu deitar no seu teclado, a culpa é sua.": "recadinhos/004.wav",
+    "tô aqui vigiando seu código. parece suspeito, miau.": "recadinhos/005.wav",
+    "já bebeu água hoje? nem só de código vive o humano.": "recadinhos/006.wav",
+    "eu deixo você trabalhar... por mais cinco minutos.": "recadinhos/007.wav",
+    "miau... assim eu fico mal acostumada!": "recadinhos/008.wav",
+    "ronronando no volume máximo agora.": "recadinhos/009.wav",
+    "carinho aprovado. pode continuar.": "recadinhos/010.wav",
+    "você até que é um humano bem treinado.": "recadinhos/011.wav",
+    "tô felizinha hoje, aproveita!": "recadinhos/012.wav",
+    "o que você tá aprontando nessa tela?": "recadinhos/013.wav",
+    "essa setinha tá me provocando...": "recadinhos/014.wav",
+    "posso olhar também? prometo não pisar no teclado.": "recadinhos/015.wav",
+    "hmm... interessante. não entendi nada, mas gostei.": "recadinhos/016.wav",
+    "o que tem nessa outra aba aí?": "recadinhos/017.wav"
+  },
+  "recadinhos_tristes": {
+    "tudo bem, eu fico aqui no cantinho encolhida...": "recadinhos_tristes/001.wav",
+    "você nem olhou pra mim hoje.": "recadinhos_tristes/002.wav",
+    "só queria um pouquinho de atenção.": "recadinhos_tristes/003.wav",
+    "acho que vou dormir até você lembrar de mim.": "recadinhos_tristes/004.wav",
+    "ninguém nessa casa me valoriza...": "recadinhos_tristes/005.wav",
+    "eu só queria minha bolinha, é pedir demais?": "recadinhos_tristes/006.wav",
+    "vou fingir que não ligo. mas tô ligando sim.": "recadinhos_tristes/007.wav",
+    "um minuto sem carinho e já parece uma eternidade.": "recadinhos_tristes/008.wav"
+  },
+  "cartazes": {
+    "ei, humano.": "cartazes/002.wav",
+    "tô esperando meu carinho.": "cartazes/003.wav",
+    "EXIJO CARINHO IMEDIATO": "cartazes/005.wav",
+    "O CURSOR É MINHA PRESA": "cartazes/013.wav",
+    "SEM CAFUNÉ, SEM PAZ": "cartazes/007.wav",
+    "GREVE DE RONRONAR": "cartazes/009.wav",
+    "EU SOU UMA GATA, NÃO UM PROCESSO": "cartazes/017.wav",
+    "VOU DERRUBAR ESSA JANELA DA MESA": "cartazes/016.wav",
+    "ISSO NÃO É JUSTO, MIAU.": "cartazes/015.wav"
+  }
+}

@@ -146,6 +146,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         left, top, right, _bottom = self.bounds()
         self.pet = PetWindow(right - 220, top + 120, self.pet_state)
         self.pet.aparencia = aparencia_de(pet_def.get("aparencia"))
+        self.pet.forma = pet_def.get("forma", "padrao")
         self.pet.poked.connect(self.on_poke)
         self.pet.drag_started.connect(self.on_drag_started)
         self.pet.drag_ended.connect(lambda: self.senses.set_dragging(False))
@@ -516,6 +517,16 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         self.protest_ctl.carry(now, self.asleep or preso)
         ball_bounds = self._bounds_at(areas, self.ball.body.x, self.ball.body.y)
         self.ball.step(dt, ball_bounds, areas, monitores)
+        st = self.pet_state
+        lado = 0
+        if not (st.at_desk or st.castigo or st.pressing or self.asleep or st.feliz_fechado()):
+            if self.ball.isVisible() and st.emotion in ("observando", "feliz", "contente", "curioso"):
+                if math.hypot(self.ball.body.x - body.x, self.ball.body.y - body.y) < 110.0:
+                    lado = -1 if self.ball.body.x < body.x else 1
+            if lado == 0 and st.emotion == "curioso":
+                if math.hypot(cursor[0] - body.x, cursor[1] - body.y) < 130.0:
+                    lado = -1 if cursor[0] < body.x else 1
+        st.cutucando_lado = lado
         self.revolucao.tick(
             now, dt, bounds, cursor, self.cursor_vel, self.pet.body, self.pet.isVisible(),
             revoltado=self.protest.stage == 4 and not self.asleep and not preso and self.pet.isVisible(),

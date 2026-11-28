@@ -1,0 +1,28 @@
+{
+  "nome": "Safira v2",
+  "forma": "gato_v2",
+  "seed": 42,
+  "aparencia": {
+    "moldura": "#4ef2ff",
+    "casca": "#111b2c",
+    "tela": "#172235",
+    "olho": "#3ee8ff",
+    "brilho": "#ffffff"
+  },
+  "temperamento": {
+    "CURIOUS": 1.5,
+    "PLAYFUL": 1.4,
+    "DRAG->FRUSTRATION": 0.7,
+    "TOY_TAKEN->GLOOM": 1.3,
+    "TOY_TAKEN->FRUSTRATION": 0.8,
+    "TOY_NEAR->PLAYFUL": 1.5,
+    "DISMISS->FRUSTRATION": 1.2,
+    "IMPACT->FRUSTRATION": 1.3
+  },
+  "brincadeira": {
+    "bola": 1.3,
+    "arremesso": 0.7,
+    "postit": 0.6
+  },
+  "reacao_notebook": "bravo"
+}

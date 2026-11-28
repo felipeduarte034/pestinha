@@ -32,6 +32,8 @@ class PetState:
         self.gaze = (0.0, 0.0)
         self.exclamacao_until = 0.0     # "!" de quem quer sentar e o notebook está fora do alcance
         self.escutando_ate = 0.0        # "?" enquanto aguarda comando de voz após ouvir 'pestinha'
+        self.iris_livre = True          # íris/bolinha acompanha o mouse em 360° (Safira)
+        self.cutucando_lado = 0         # -1 esquerda, +1 direita, 0 nenhuma (patinha cutucando)
         self.lean = 0.0                # graus de inclinação de preparo (antes de girar) e o alvo dela
         self.lean_target = 0.0
         self.shake = 0.0

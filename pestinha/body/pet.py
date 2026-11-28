@@ -40,6 +40,8 @@ def digitacao_graus(sentado, now):
         return 0.0
     return TYPING_DEGREES * math.sin(now * math.tau * TYPING_HZ)
 
+from .desenho_gato import draw_cat_face
+from .desenho_gato_v2 import draw_cat_face_v2
 from .desenho_rosto import BODY_H, BODY_W, PADRAO, draw_face, draw_zzz, lerp_shape
 from .indicador_escuta import desenhar_interrogacao
 
@@ -173,17 +175,33 @@ class PetWindow(QWidget):
         p.translate(CX + jitter_x, CY + jitter_y)
         p.rotate(self.body.angle + sway + st.lean + digitacao_graus(st.at_desk, time.monotonic()))
         blink = 0.08 if time.monotonic() < st.blink_until else 1.0
-        draw_face(p, st.shape, st.gaze, blink, st.emotion, carinho=st.feliz_fechado(), aparencia=self.aparencia)
+        forma = getattr(self, "forma", "padrao")
+        if forma == "gato_v2":
+            draw_cat_face_v2(
+                p, st.shape, st.gaze, blink, st.emotion,
+                carinho=st.feliz_fechado(), aparencia=self.aparencia,
+                iris_livre=st.iris_livre, escutando=time.monotonic() < st.escutando_ate,
+                cutucando_lado=st.cutucando_lado,
+            )
+        elif forma == "gato":
+            draw_cat_face(
+                p, st.shape, st.gaze, blink, st.emotion,
+                carinho=st.feliz_fechado(), aparencia=self.aparencia,
+                iris_livre=st.iris_livre, escutando=time.monotonic() < st.escutando_ate,
+            )
+        else:
+            draw_face(p, st.shape, st.gaze, blink, st.emotion, carinho=st.feliz_fechado(), aparencia=self.aparencia)
         p.restore()
 
         if st.emotion == "dormindo":
             draw_zzz(p, CX + jitter_x, CY + jitter_y, time.monotonic(), self.aparencia.olho)
-        if time.monotonic() < st.exclamacao_until:         # quer sentar e o notebook está longe: um "!" só
+        agora_ind = time.monotonic()
+        if agora_ind < st.escutando_ate and st.escutando_ate >= st.exclamacao_until:
+            desenhar_interrogacao(p, CX, CY, BODY_H, self.aparencia.olho)
+        elif agora_ind < st.exclamacao_until:              # quer sentar e o notebook está longe: um "!" só
             p.setPen(self.aparencia.olho)
             p.setFont(QFont("Consolas", 16, QFont.Bold))
             p.drawText(QRectF(CX - 20, CY - BODY_H / 2 - 30, 40, 26), Qt.AlignCenter, "!")
-        if time.monotonic() < st.escutando_ate:            # ouvindo comando de voz após 'pestinha': um "?"
-            desenhar_interrogacao(p, CX, CY, BODY_H, self.aparencia.olho)
 
         if st.show_label:
             p.setPen(self.aparencia.olho)
