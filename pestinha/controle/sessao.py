@@ -31,6 +31,9 @@ class SessaoMixin:
         self.prof = config.profile(self.perms)
         self.conditioning.rate = self.prof["cond_rate"]
         self._apply_settings()
+        if self.settings and self.settings.isVisible():
+            for k, v in new.items():
+                self.settings.sync_perm(k, v)
 
     def _apply_settings(self):
         """Aplica as permissões atuais: o que mostrar, quais painéis e o estado do pet."""
@@ -41,6 +44,7 @@ class SessaoMixin:
         st.iris_livre = self.perms["iris_livre"]
         definir_audio_ativo(self.perms["audio"])
         if hasattr(self, "escuta"):
+            self.escuta.definir_wake_words(self.perms.get("wake_words", ["safira", "oi_amigo"]))
             self.escuta.definir_ativo(self.perms["escuta"])
         self._atualizar_parada()
         self.update_visibility()
@@ -131,6 +135,8 @@ class SessaoMixin:
             self.apply_perms({"audio": False})
         elif cmd == "falar":
             self.apply_perms({"audio": True})
+        elif cmd == "parar escuta":
+            self.apply_perms({"escuta": False})
 
     def toggle_pause(self):
         """Pausa ou retoma: na pausa a rede e os sentidos param, e os prazos são empurrados para não 'vencerem' de uma vez."""

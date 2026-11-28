@@ -41,7 +41,8 @@ DEFAULT_PERMISSIONS = {
     "fotos": False,
     "bilhetes": True,
     "audio": True,             # toca áudio TTS dos bilhetes e cartazes
-    "escuta": False,           # escuta microfone offline (Vosk) com palavra-chave 'pestinha'
+    "escuta": False,           # escuta microfone offline (Vosk) com palavra-chave configurável
+    "wake_words": ["safira", "oi_amigo"],  # palavras-chave ativas da escuta por voz
     "iris_livre": True,        # íris/bolinha acompanha o mouse em 360° (Safira)
     "cutucar": True,
     "carinho": True,           # esfregar o mouse nele = carinho, e ele aprende com isso
@@ -90,10 +91,17 @@ PERMISSION_GROUPS = [
     ]),
 ]
 
+WAKE_WORDS_OPCOES = [
+    ("safira", "Safira (safira, oi safira, ei safira, zafira)"),
+    ("oi_amigo", "Oi amigo (oi amigo, ei amigo, amigo)"),
+    ("computador", "Computador (computador, oi computador)"),
+    ("robo", "Robô (robô, robo, oi robo)"),
+]
+
 TOOLKIT_PERMISSION_GROUPS = [
     ("Áudio e Voz", [
         ("audio", "Voz / Áudio nos bilhetes", "Toca o áudio TTS dos bilhetes e cartazes (pets/<pet>/audios/)."),
-        ("escuta", "Escutar comandos de voz ('pestinha')", "Ouve o microfone offline (Vosk) e responde a comandos após falar 'pestinha'."),
+        ("escuta", "Escutar comandos de voz", "Ouve o microfone offline (Vosk) e responde a comandos após a palavra-chave escolhida."),
     ]),
     ("Avatar", [
         ("iris_livre", "Íris livre 360° (Safira)", "A bolinha do olho nasce centralizada e acompanha a direção real do mouse."),

@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (
 )
 
 from .. import config
+from .aba_toolkit import criar_aba_toolkit
 from ..sense import timeline
 from ..core.emotion import EYE_SHAPES
 from ..body.pet import draw_face
@@ -50,6 +51,9 @@ QTabWidget::pane { border: 1px solid #24402c; border-radius: 6px; background: #0
 QTabBar::tab { background: #17201a; color: #b9f5c8; border: 1px solid #24402c;
                padding: 6px 18px; margin-right: 4px; border-top-left-radius: 6px; border-top-right-radius: 6px; }
 QTabBar::tab:selected { background: #24402c; color: #63e56f; font-weight: bold; }
+QPushButton#pill { background: #142219; color: #8ab897; border: 1px solid #24402c;
+                   border-radius: 14px; padding: 6px 14px; font-size: 12px; text-align: left; }
+QPushButton#pill:checked { background: #1f5c31; color: #eaffef; border-color: #63e56f; font-weight: bold; }
 """
 
 
@@ -102,19 +106,10 @@ class SettingsDialog(QDialog):
         content.setObjectName("conteudo")
         scroll_main.setWidget(content)
         tabs.addTab(scroll_main, "Main")
-
-        scroll_tk = QScrollArea()
-        scroll_tk.setWidgetResizable(True)
-        scroll_tk.setFrameShape(scroll_tk.Shape.NoFrame)
-        content_tk = QWidget()
-        content_tk.setObjectName("conteudo")
-        scroll_tk.setWidget(content_tk)
-        tabs.addTab(scroll_tk, "Toolkit")
+        tabs.addTab(criar_aba_toolkit(perms, self.paths, self.boxes, self._set), "Toolkit")
 
         root = QVBoxLayout(content)
         root.setSpacing(8)
-        root_tk = QVBoxLayout(content_tk)
-        root_tk.setSpacing(8)
         title = QLabel(config.APP_NOME.upper())
         title.setObjectName("title")
         root.addWidget(title)
@@ -205,31 +200,6 @@ class SettingsDialog(QDialog):
         panic = QLabel(f"Pânico (desliga tudo e fica desligado): {config.PANIC_HOTKEY_TEXT}")
         panic.setObjectName("hint")
         root.addWidget(panic)
-
-        tk_title = QLabel("TOOLKIT")
-        tk_title.setObjectName("title")
-        root_tk.addWidget(tk_title)
-        tk_hint = QLabel("Recursos adicionais do fork (áudio TTS, escuta por voz e extensões).")
-        tk_hint.setObjectName("hint")
-        tk_hint.setWordWrap(True)
-        root_tk.addWidget(tk_hint)
-        for group_title, items in config.TOOLKIT_PERMISSION_GROUPS:
-            group = QGroupBox(group_title)
-            layout = QVBoxLayout(group)
-            for key, label, description in items:
-                box = QCheckBox(label)
-                box.setChecked(bool(perms[key]))
-                box.setToolTip(description)
-                box.toggled.connect(lambda on, k=key: self._set(k, on))
-                self.boxes[key] = box
-                layout.addWidget(box)
-                desc = QLabel(description)
-                desc.setObjectName("hint")
-                desc.setWordWrap(True)
-                desc.setContentsMargins(26, 0, 0, 4)
-                layout.addWidget(desc)
-            root_tk.addWidget(group)
-        root_tk.addStretch(1)
 
         buttons = QHBoxLayout()
         buttons.addStretch(1)
@@ -338,6 +308,15 @@ class SettingsDialog(QDialog):
         self.active_box.blockSignals(True)
         self.active_box.setChecked(on)
         self.active_box.blockSignals(False)
+
+    def sync_perm(self, key, value):
+        """Sincroniza visualmente um checkbox quando a permissão muda por fora (ex.: comando de voz)."""
+        self.perms[key] = value
+        box = self.boxes.get(key)
+        if box is not None:
+            box.blockSignals(True)
+            box.setChecked(bool(value))
+            box.blockSignals(False)
 
 
 class Tray(QObject):

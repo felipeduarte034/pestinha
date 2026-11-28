@@ -129,6 +129,8 @@ class InteracaoMixin:
         item("Fazer uma travessura agora", self.menu_mischief, perms["travessuras"])
         menu.addSeparator()
         item("Cantinho do castigo", lambda: self.castigo.toggle(self.bounds()))
+        item("Desligar escuta (voz)" if perms["escuta"] else "Ligar escuta (voz)",
+             lambda: self.apply_perms({"escuta": not perms["escuta"]}))
         item("Painel de protesto", lambda: self.floats.toggle("greve"))
         item("Monitor neural", lambda: self.floats.toggle("neural"))
         item("Configurações...", self.open_settings)

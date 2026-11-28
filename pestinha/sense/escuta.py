@@ -15,8 +15,14 @@ from ..log import log
 from ..paths import ROOT
 
 MODELO_VOSK = ROOT / "toolkit-fd" / "external-git" / "audio-model-stt" / "vosk-model-small-pt-0.3"
-WAKE_WORD = "oi amigo"
 JANELA_ATIVA_S = 5.0
+
+WAKE_WORDS_MAP: dict[str, tuple[str, ...]] = {
+    "safira": ("safira", "oi safira", "ei safira", "zafira", "sa fira"),
+    "oi_amigo": ("oi amigo", "ei amigo", "amigo"),
+    "computador": ("computador", "oi computador"),
+    "robo": ("robo", "robô", "oi robo"),
+}
 
 COMANDOS = (
     "jogar bolinha",
@@ -34,25 +40,48 @@ COMANDOS = (
     "esconder",
     "mudo",
     "falar",
+    "parar escuta",
 )
 
-GRAMATICA = json.dumps([WAKE_WORD, *COMANDOS, "[unk]"], ensure_ascii=False)
+
+def _montar_gramatica(wake_words: tuple[str, ...]) -> str:
+    """Monta a gramática JSON restrita do Vosk com wake words + variações + comandos."""
+    return json.dumps([*wake_words, *COMANDOS, "[unk]"], ensure_ascii=False)
 
 
 class EscutaVoz(QObject):
-    """Ouve o microfone em thread separada e emite sinais ao reconhecer 'pestinha' + comando."""
+    """Ouve o microfone em thread separada e emite sinais ao reconhecer wake word + comando."""
 
     acordou = Signal()
     comando_ouvido = Signal(str)
 
-    def __init__(self, modelo_dir: Path | None = None):
+    def __init__(self, modelo_dir: Path | None = None, wake_word_ids: list[str] | None = None):
         """Inicializa o estado da escuta sem abrir o microfone até ser ativada."""
         super().__init__()
         self.modelo_dir = modelo_dir or MODELO_VOSK
+        self._wake_word_ids: tuple[str, ...] = ()
+        self._wake_words: tuple[str, ...] = ()
         self._ativo = False
         self._stop_event = threading.Event()
         self._thread: threading.Thread | None = None
         self._ativo_ate = 0.0
+        self.definir_wake_words(wake_word_ids or ["safira", "oi_amigo"])
+
+    def definir_wake_words(self, wake_word_ids: list[str] | tuple[str, ...]) -> None:
+        """Atualiza o conjunto de palavras-chave ativas (e variações fonéticas) em tempo real."""
+        validos = tuple(k for k in wake_word_ids if k in WAKE_WORDS_MAP) or ("safira",)
+        if validos == self._wake_word_ids:
+            return
+        self._wake_word_ids = validos
+        palavras: list[str] = []
+        for k in validos:
+            for p in WAKE_WORDS_MAP[k]:
+                if p not in palavras:
+                    palavras.append(p)
+        self._wake_words = tuple(palavras)
+        if self._ativo:
+            self._parar()
+            self._iniciar()
 
     def definir_ativo(self, ativo: bool) -> None:
         """Liga ou desliga a escuta em tempo real."""
@@ -81,6 +110,13 @@ class EscutaVoz(QObject):
         self._stop_event.set()
         self._thread = None
 
+    def _detectar_wake_word(self, texto: str) -> str | None:
+        """Retorna a variação de wake word encontrada no texto, se houver."""
+        for w in self._wake_words:
+            if w in texto:
+                return w
+        return None
+
     def _processar_texto(self, texto: str) -> None:
         """Verifica wake word e comandos no texto reconhecido."""
         texto = texto.strip().lower()
@@ -88,11 +124,12 @@ class EscutaVoz(QObject):
             return
 
         agora = time.monotonic()
-        if WAKE_WORD in texto:
+        encontrada = self._detectar_wake_word(texto)
+        if encontrada:
             self._ativo_ate = agora + JANELA_ATIVA_S
             self.acordou.emit()
-            log("[escuta] acordou com 'pestinha'")
-            resto = texto.replace(WAKE_WORD, "").strip()
+            log(f"[escuta] acordou com '{encontrada}'")
+            resto = texto.replace(encontrada, "").strip()
             if resto:
                 self._disparar_se_comando(resto)
             return
@@ -119,9 +156,10 @@ class EscutaVoz(QObject):
             return
 
         SetLogLevel(-1)
+        wake_words = self._wake_words
         try:
             modelo = Model(str(self.modelo_dir))
-            rec = KaldiRecognizer(modelo, 16000, GRAMATICA)
+            rec = KaldiRecognizer(modelo, 16000, _montar_gramatica(wake_words))
         except Exception as err:
             log(f"[escuta] erro ao carregar modelo Vosk: {err}")
             return
@@ -132,7 +170,7 @@ class EscutaVoz(QObject):
             if not self._stop_event.is_set():
                 fila.put(bytes(indata))
 
-        log(f"[escuta] microfone ativo (aguardando '{WAKE_WORD}')")
+        log(f"[escuta] microfone ativo (aguardando {wake_words[0]!r})")
         try:
             with sd.RawInputStream(
                 samplerate=16000,
@@ -154,10 +192,11 @@ class EscutaVoz(QObject):
                         self._processar_texto(texto)
                     else:
                         parcial = json.loads(rec.PartialResult()).get("partial", "")
-                        if WAKE_WORD in parcial and time.monotonic() > self._ativo_ate:
+                        encontrada = self._detectar_wake_word(parcial)
+                        if encontrada and time.monotonic() > self._ativo_ate:
                             self._ativo_ate = time.monotonic() + JANELA_ATIVA_S
                             self.acordou.emit()
-                            log(f"[escuta] acordou com '{WAKE_WORD}' (parcial)")
+                            log(f"[escuta] acordou com '{encontrada}' (parcial)")
         except Exception as err:
             log(f"[escuta] erro no microfone: {err}")
         finally:
