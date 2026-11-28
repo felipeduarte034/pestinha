@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
     QPushButton,
     QScrollArea,
     QSystemTrayIcon,
+    QTabWidget,
     QWidget,
     QVBoxLayout,
 )
@@ -45,6 +46,10 @@ QPushButton { background: #17201a; color: #dfffe6; border: 1px solid #2c5236;
               border-radius: 6px; padding: 7px 18px; font-size: 13px; }
 QPushButton#start { background: #2c8a40; border-color: #63e56f; font-weight: bold; }
 QPushButton:hover { border-color: #63e56f; }
+QTabWidget::pane { border: 1px solid #24402c; border-radius: 6px; background: #0c1f13; }
+QTabBar::tab { background: #17201a; color: #b9f5c8; border: 1px solid #24402c;
+               padding: 6px 18px; margin-right: 4px; border-top-left-radius: 6px; border-top-right-radius: 6px; }
+QTabBar::tab:selected { background: #24402c; color: #63e56f; font-weight: bold; }
 """
 
 
@@ -80,22 +85,36 @@ class SettingsDialog(QDialog):
         self.setWindowIcon(face_icon())
         self.setStyleSheet(STYLE)
         self.setMinimumWidth(460)
-        # cabe na tela: o conteúdo rola dentro da janela, e o botão de começar fica sempre visível
+        # cabe na tela: o conteúdo rola dentro das abas, e o botão de começar fica sempre visível
         screen = QApplication.primaryScreen().availableGeometry()
-        self.resize(500, min(760, int(screen.height() * 0.85)))
+        self.resize(min(1200, int(screen.width() * 0.92)), min(760, int(screen.height() * 0.85)))
         outer = QVBoxLayout(self)
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setFrameShape(scroll.Shape.NoFrame)
-        content = QWidget()
-        content.setObjectName("conteudo")
-        scroll.setWidget(content)
-        outer.addWidget(scroll, 1)
         self._outer = outer
         self.boxes = {}
 
+        tabs = QTabWidget()
+        outer.addWidget(tabs, 1)
+
+        scroll_main = QScrollArea()
+        scroll_main.setWidgetResizable(True)
+        scroll_main.setFrameShape(scroll_main.Shape.NoFrame)
+        content = QWidget()
+        content.setObjectName("conteudo")
+        scroll_main.setWidget(content)
+        tabs.addTab(scroll_main, "Main")
+
+        scroll_tk = QScrollArea()
+        scroll_tk.setWidgetResizable(True)
+        scroll_tk.setFrameShape(scroll_tk.Shape.NoFrame)
+        content_tk = QWidget()
+        content_tk.setObjectName("conteudo")
+        scroll_tk.setWidget(content_tk)
+        tabs.addTab(scroll_tk, "Toolkit")
+
         root = QVBoxLayout(content)
         root.setSpacing(8)
+        root_tk = QVBoxLayout(content_tk)
+        root_tk.setSpacing(8)
         title = QLabel(config.APP_NOME.upper())
         title.setObjectName("title")
         root.addWidget(title)
@@ -186,6 +205,31 @@ class SettingsDialog(QDialog):
         panic = QLabel(f"Pânico (desliga tudo e fica desligado): {config.PANIC_HOTKEY_TEXT}")
         panic.setObjectName("hint")
         root.addWidget(panic)
+
+        tk_title = QLabel("TOOLKIT")
+        tk_title.setObjectName("title")
+        root_tk.addWidget(tk_title)
+        tk_hint = QLabel("Recursos adicionais do fork (áudio TTS, escuta por voz e extensões).")
+        tk_hint.setObjectName("hint")
+        tk_hint.setWordWrap(True)
+        root_tk.addWidget(tk_hint)
+        for group_title, items in config.TOOLKIT_PERMISSION_GROUPS:
+            group = QGroupBox(group_title)
+            layout = QVBoxLayout(group)
+            for key, label, description in items:
+                box = QCheckBox(label)
+                box.setChecked(bool(perms[key]))
+                box.setToolTip(description)
+                box.toggled.connect(lambda on, k=key: self._set(k, on))
+                self.boxes[key] = box
+                layout.addWidget(box)
+                desc = QLabel(description)
+                desc.setObjectName("hint")
+                desc.setWordWrap(True)
+                desc.setContentsMargins(26, 0, 0, 4)
+                layout.addWidget(desc)
+            root_tk.addWidget(group)
+        root_tk.addStretch(1)
 
         buttons = QHBoxLayout()
         buttons.addStretch(1)

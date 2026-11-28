@@ -41,6 +41,7 @@ DEFAULT_PERMISSIONS = {
     "fotos": False,
     "bilhetes": True,
     "audio": True,             # toca áudio TTS dos bilhetes e cartazes
+    "escuta": False,           # escuta microfone offline (Vosk) com palavra-chave 'pestinha'
     "cutucar": True,
     "carinho": True,           # esfregar o mouse nele = carinho, e ele aprende com isso
     "arrastar": True,
@@ -60,7 +61,6 @@ PERMISSION_GROUPS = [
         ("memes", "Trazer memes", "Imagens de pets/<pet>/memes/<emoção>/."),
         ("fotos", "Trazer fotos", "Imagens de assets/comum/fotos/."),
         ("bilhetes", "Deixar bilhetes", "Post-its com frases de pets/<pet>/recadinhos.txt."),
-        ("audio", "Voz / Áudio nos bilhetes", "Toca o áudio TTS dos bilhetes e cartazes (pets/<pet>/audios/)."),
     ]),
     ("Interação", [
         ("cutucar", "Cutucar", "Clicar nele é uma cutucada, e ele reage."),
@@ -86,6 +86,13 @@ PERMISSION_GROUPS = [
     ("Teste", [
         ("modo_teste", "Modo teste", "Tempos curtos: travessuras e emoções acontecem em segundos."),
         ("mostrar_emocao", "Mostrar nome da emoção", "Texto pequeno embaixo dele (só no modo teste)."),
+    ]),
+]
+
+TOOLKIT_PERMISSION_GROUPS = [
+    ("Áudio e Voz", [
+        ("audio", "Voz / Áudio nos bilhetes", "Toca o áudio TTS dos bilhetes e cartazes (pets/<pet>/audios/)."),
+        ("escuta", "Escutar comandos de voz ('pestinha')", "Ouve o microfone offline (Vosk) e responde a comandos após falar 'pestinha'."),
     ]),
 ]
 

@@ -41,6 +41,7 @@ def digitacao_graus(sentado, now):
     return TYPING_DEGREES * math.sin(now * math.tau * TYPING_HZ)
 
 from .desenho_rosto import BODY_H, BODY_W, PADRAO, draw_face, draw_zzz, lerp_shape
+from .indicador_escuta import desenhar_interrogacao
 
 CX, CY = WIN / 2, WIN / 2 - 6   # centro do corpo dentro da janela
 
@@ -181,6 +182,8 @@ class PetWindow(QWidget):
             p.setPen(self.aparencia.olho)
             p.setFont(QFont("Consolas", 16, QFont.Bold))
             p.drawText(QRectF(CX - 20, CY - BODY_H / 2 - 30, 40, 26), Qt.AlignCenter, "!")
+        if time.monotonic() < st.escutando_ate:            # ouvindo comando de voz após 'pestinha': um "?"
+            desenhar_interrogacao(p, CX, CY, BODY_H, self.aparencia.olho)
 
         if st.show_label:
             p.setPen(self.aparencia.olho)

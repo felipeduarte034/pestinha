@@ -39,6 +39,8 @@ class SessaoMixin:
         st.allow_drag = self.perms["arrastar"]
         st.allow_poke = self.perms["cutucar"]
         definir_audio_ativo(self.perms["audio"])
+        if hasattr(self, "escuta"):
+            self.escuta.definir_ativo(self.perms["escuta"])
         self._atualizar_parada()
         self.update_visibility()
 
@@ -98,6 +100,36 @@ class SessaoMixin:
     def toggle_floating(self):
         """Mostra ou esconde os painéis de teste."""
         self.floats.toggle_tray(self.floats_allowed(), self.floats_base())
+
+    def on_comando_voz(self, cmd):
+        """Executa o comando de voz chamando os mesmos métodos da UI."""
+        self.pet_state.escutando_ate = 0.0
+        if cmd == "jogar bolinha":
+            self.menu_place_ball()
+        elif cmd == "guardar bolinha":
+            self.menu_store_ball()
+        elif cmd == "dormir" and not self.asleep:
+            self.menu_sleep()
+        elif cmd == "trabalhar":
+            self.menu_pedir_trabalho()
+        elif cmd in ("esconder notebook", "mostrar notebook"):
+            self.menu_alternar_notebook()
+        elif cmd in ("aprontar", "travessura"):
+            self.menu_mischief()
+        elif cmd == "limpar":
+            self.clear_things()
+        elif cmd == "castigo":
+            self.castigo.toggle(self.bounds())
+        elif cmd == "pausar" and not self.paused:
+            self.toggle_pause()
+        elif cmd == "voltar" and self.paused:
+            self.toggle_pause()
+        elif cmd == "esconder" and not self.hidden:
+            self.toggle_hidden()
+        elif cmd == "mudo":
+            self.apply_perms({"audio": False})
+        elif cmd == "falar":
+            self.apply_perms({"audio": True})
 
     def toggle_pause(self):
         """Pausa ou retoma: na pausa a rede e os sentidos param, e os prazos são empurrados para não 'vencerem' de uma vez."""

@@ -68,6 +68,7 @@ from .mind.mesa import MesaController, pull
 from .mind.mischief_ctl import MischiefController
 from .mind.protest_ctl import ProtestController
 from .mind.revolucao import RevolucaoController
+from .sense.escuta import EscutaVoz
 from .mind.sleep import SleepController
 from .paths import Paths
 from .sense import senses
@@ -203,6 +204,9 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         self.tray.quit.connect(self.quit)
         self.hotkey = PanicHotkey()
         self.hotkey.pressed.connect(self.panic)
+        self.escuta = EscutaVoz()
+        self.escuta.acordou.connect(lambda: setattr(self.pet_state, "escutando_ate", time.monotonic() + 5.0))
+        self.escuta.comando_ouvido.connect(self.on_comando_voz)
         self.wiping = False         # True depois de "apagar tudo": não grava mais nada ao sair
         self.paused = False
         self._pausado_em = None         # quando a pausa começou (para descontar do tempo dos episódios)
